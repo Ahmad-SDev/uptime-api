@@ -54,9 +54,17 @@ API docs: http://localhost:8000/docs · worker metrics: http://localhost:9100/me
 - Pods run as a non-root user with a read-only root filesystem, all Linux capabilities dropped and the `RuntimeDefault` seccomp profile.
 - The worker stops on `SIGTERM`, which Kubernetes sends before it kills a pod, so a rollout never cuts a check round in half.
 
+## Infrastructure
+
+`infra/ansible` configures the k3s host: packages and automatic security updates, ufw, fail2ban, SSH settings, Docker, k3s pinned to one version, Helm, Terraform and the CI runner. On the current server the first run changed 7 things and a second run changed nothing.
+
+`infra/terraform/platform` creates what the chart expects inside the cluster: the `uptime-staging` and `uptime-production` namespaces with Pod Security labels, a ResourceQuota and LimitRange in each, and the `uptime-api-db` Secret with a generated password. Its state is kept in a Secret in `kube-system`.
+
+Monitoring lives in its own repo, [k3s-observability](https://github.com/Ahmad-SDev/k3s-observability), and the same app on AWS in [aws-terraform-platform](https://github.com/Ahmad-SDev/aws-terraform-platform).
+
 ## Roadmap
 
 - [x] App, tests, container image, CI
-- [ ] Terraform + Ansible: provision and harden the k3s host
+- [x] Terraform + Ansible: provision and harden the k3s host
 - [ ] Argo CD GitOps: staging on every merge, production behind a manual approval, automatic rollback
 - [ ] Prometheus, Grafana dashboards and alerting
