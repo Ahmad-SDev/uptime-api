@@ -1,0 +1,6 @@
+# Managed by Ansible. Loaded before 50-cloud-init.conf, and sshd keeps the first value it reads.
+PasswordAuthentication {{ 'yes' if hardening_ssh_password_authentication else 'no' }}
+PermitRootLogin {{ 'yes' if hardening_ssh_password_authentication else 'prohibit-password' }}
+KbdInteractiveAuthentication no
+MaxAuthTries 3
+X11Forwarding no

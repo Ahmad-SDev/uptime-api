@@ -1,0 +1,11 @@
+all:
+  children:
+    k3s:
+      hosts:
+        k3s-1:
+          # The playbook runs on the server itself. To manage the server from another
+          # machine, remove ansible_connection and set ansible_host and ansible_user.
+          ansible_connection: local
+          # Temporary test server where the owner still logs in with a password.
+          # Real hosts keep the role default (false) and accept SSH keys only.
+          hardening_ssh_password_authentication: true

@@ -1,0 +1,14 @@
+- name: Configure the k3s host
+  hosts: k3s
+  become: true
+  roles:
+    - role: base
+      tags: [base]
+    - role: hardening
+      tags: [hardening]
+    - role: docker
+      tags: [docker]
+    - role: k3s
+      tags: [k3s]
+    - role: github_runner
+      tags: [runner]

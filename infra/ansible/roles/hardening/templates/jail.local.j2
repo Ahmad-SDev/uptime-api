@@ -1,0 +1,6 @@
+# Managed by Ansible
+[sshd]
+enabled = true
+findtime = 10m
+bantime = {{ hardening_fail2ban_bantime }}
+maxretry = {{ hardening_fail2ban_maxretry }}

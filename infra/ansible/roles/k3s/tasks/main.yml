@@ -1,0 +1,30 @@
+- name: Download the k3s installer
+  ansible.builtin.get_url:
+    url: https://get.k3s.io
+    dest: /usr/local/sbin/k3s-install.sh
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Install k3s
+  ansible.builtin.command:
+    cmd: /usr/local/sbin/k3s-install.sh --write-kubeconfig-mode 600
+    creates: /usr/local/bin/k3s
+  environment:
+    INSTALL_K3S_VERSION: "{{ k3s_version }}"
+
+- name: Keep k3s running
+  ansible.builtin.service:
+    name: k3s
+    state: started
+    enabled: true
+
+- name: Wait for the node to be ready
+  ansible.builtin.command: k3s kubectl wait --for=condition=Ready node --all --timeout=120s
+  changed_when: false
+  check_mode: false
+
+- name: Install Helm
+  community.general.snap:
+    name: helm
+    classic: true
