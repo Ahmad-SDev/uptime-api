@@ -1,0 +1,39 @@
+image:
+  repository: ghcr.io/ahmad-sdev/uptime-api
+  # Set per environment by the pipeline to the commit SHA that was built and scanned.
+  tag: latest
+
+# Secret holding DATABASE_URL (used by the app) and POSTGRES_PASSWORD (used by PostgreSQL).
+# Created outside the chart so no password is ever stored in Git.
+database:
+  existingSecret: uptime-api-db
+
+api:
+  replicas: 2
+  resources:
+    requests: { cpu: 50m, memory: 96Mi }
+    limits: { memory: 256Mi }
+
+worker:
+  checkIntervalSeconds: 30
+  checkTimeoutSeconds: 5
+  resources:
+    requests: { cpu: 25m, memory: 80Mi }
+    limits: { memory: 192Mi }
+
+postgres:
+  enabled: true
+  image: postgres:17-alpine
+  user: uptime
+  database: uptime
+  storage: 2Gi
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { memory: 512Mi }
+
+ingress:
+  enabled: false
+  className: traefik
+  host: ""
+  tlsSecret: ""
+  annotations: {}

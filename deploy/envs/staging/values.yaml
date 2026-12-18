@@ -1,0 +1,8 @@
+image:
+  tag: latest
+
+api:
+  replicas: 1
+
+worker:
+  checkIntervalSeconds: 60

@@ -1,0 +1,8 @@
+image:
+  tag: latest
+
+api:
+  replicas: 2
+
+postgres:
+  storage: 5Gi
