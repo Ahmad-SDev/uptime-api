@@ -6,3 +6,6 @@ __pycache__/
 .coverage
 *.egg-info/
 build/
+.terraform/
+*.tfstate*
+infra/ansible/collections/ansible_collections/

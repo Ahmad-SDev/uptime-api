@@ -1,0 +1,49 @@
+- name: Create the runner user
+  ansible.builtin.user:
+    name: "{{ github_runner_user }}"
+    shell: /bin/bash
+    groups: docker
+    append: true
+
+- name: Create the runner directory
+  ansible.builtin.file:
+    path: "{{ github_runner_dir }}"
+    state: directory
+    owner: "{{ github_runner_user }}"
+    group: "{{ github_runner_user }}"
+    mode: "0755"
+
+- name: Download and unpack the runner
+  ansible.builtin.unarchive:
+    src: "https://github.com/actions/runner/releases/download/v{{ github_runner_version }}/actions-runner-linux-x64-{{ github_runner_version }}.tar.gz"
+    dest: "{{ github_runner_dir }}"
+    remote_src: true
+    owner: "{{ github_runner_user }}"
+    group: "{{ github_runner_user }}"
+    creates: "{{ github_runner_dir }}/config.sh"
+
+- name: Register the runner with GitHub
+  ansible.builtin.command:
+    cmd: >-
+      ./config.sh --unattended --replace
+      --url {{ github_runner_repo_url }}
+      --token {{ github_runner_token }}
+      --name {{ inventory_hostname }}
+    chdir: "{{ github_runner_dir }}"
+    creates: "{{ github_runner_dir }}/.runner"
+  become: true
+  become_user: "{{ github_runner_user }}"
+  no_log: true
+  when: github_runner_token | length > 0
+
+- name: Check whether the runner is registered
+  ansible.builtin.stat:
+    path: "{{ github_runner_dir }}/.runner"
+  register: github_runner_registration
+
+- name: Install and start the runner service
+  ansible.builtin.shell:
+    cmd: ./svc.sh install {{ github_runner_user }} && ./svc.sh start
+    chdir: "{{ github_runner_dir }}"
+    creates: /etc/systemd/system/actions.runner.*.service
+  when: github_runner_registration.stat.exists

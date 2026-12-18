@@ -1,0 +1,7 @@
+github_runner_user: gh-runner
+github_runner_version: "2.339.1"
+github_runner_repo_url: https://github.com/Ahmad-SDev/uptime-api
+github_runner_dir: /home/{{ github_runner_user }}/actions-runner
+# One-time registration token from the repo's runner settings. Pass it with
+# -e github_runner_token=... and never commit it. Not needed once registered.
+github_runner_token: ""

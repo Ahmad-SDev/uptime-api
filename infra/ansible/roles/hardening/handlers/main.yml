@@ -1,0 +1,23 @@
+- name: Restart fail2ban
+  ansible.builtin.service:
+    name: fail2ban
+    state: restarted
+
+# The three handlers below run in this order whenever "Restart ssh" is notified.
+- name: Make sure the SSH privilege separation directory exists
+  listen: Restart ssh
+  ansible.builtin.file:
+    path: /run/sshd
+    state: directory
+    mode: "0755"
+
+- name: Check the SSH configuration before restarting
+  listen: Restart ssh
+  ansible.builtin.command: sshd -t
+  changed_when: false
+
+- name: Restart the SSH server
+  listen: Restart ssh
+  ansible.builtin.service:
+    name: ssh
+    state: restarted

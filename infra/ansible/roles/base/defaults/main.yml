@@ -1,0 +1,9 @@
+base_timezone: UTC
+base_packages:
+  - acl
+  - curl
+  - git
+  - htop
+  - jq
+  - unattended-upgrades
+  - unzip

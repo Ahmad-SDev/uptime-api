@@ -69,6 +69,34 @@ jobs:
               | kubeconform -strict -summary
           done
 
+  ansible:
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    defaults:
+      run:
+        working-directory: infra/ansible
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install ansible-lint
+      - run: ansible-galaxy collection install -r collections/requirements.yml -p collections
+      - run: ansible-lint
+
+  terraform:
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    defaults:
+      run:
+        working-directory: infra/terraform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+      - run: terraform fmt -check -recursive
+      - run: terraform -chdir=platform init -backend=false
+      - run: terraform -chdir=platform validate
+
   image:
     needs: [lint, test, helm]
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
